@@ -15,6 +15,8 @@ $Root = Split-Path -Parent $PSScriptRoot
 $ModVersion = '1.0.0'
 $BepInExZipName = 'BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.738+af0cba7.zip'
 $BepInExZipSha256 = 'fad35df35209ff667512962bbf7874495ba124e4c1b5cd12096fc09b5b9b34b3'
+$UnityLibsZipName = '2022.3.53.zip'
+$UnityLibsZipSha256 = 'baef94833f1bc9df07989b5b39740ece8a53aa3c49afd386c46e09565b37871d'
 $DllSource = Join-Path $Root 'dist\AVProZoomIL2CPP.dll'
 
 try {
@@ -130,6 +132,27 @@ try {
         Write-Host '已安装 BepInEx 6.0.0-be.738 (IL2CPP win-x64) 加载器（新增文件，不覆盖原游戏文件）。'
     } else {
         Write-Host '检测到已安装 BepInEx 6 IL2CPP：保留现有加载器，只安装 AVProZoomIL2CPP 插件。'
+    }
+
+    # 预置 BepInEx 6 生成 interop 所需的 Unity 基础库，避免首次启动必须联网下载
+    try {
+        $unityLibsDir = Join-Path $dir 'BepInEx\unity-libs'
+        $unityLibsDst = Join-Path $unityLibsDir $UnityLibsZipName
+        if (-not (Test-Path -LiteralPath $unityLibsDst -PathType Leaf)) {
+            $unityLibsSrc = Join-Path $Root ('third_party\' + $UnityLibsZipName)
+            if (-not (Test-Path -LiteralPath $unityLibsSrc -PathType Leaf)) {
+                throw ("缺少 Unity 基础库压缩包：" + $unityLibsSrc)
+            }
+            $ulSha = (Get-FileHash -LiteralPath $unityLibsSrc -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($ulSha -ne $UnityLibsZipSha256) {
+                throw ("Unity 基础库压缩包 SHA256 校验失败：" + $ulSha)
+            }
+            New-Item -ItemType Directory -Path $unityLibsDir -Force | Out-Null
+            Copy-Item -LiteralPath $unityLibsSrc -Destination $unityLibsDst -Force
+            Write-Host '已预置 Unity 基础库（BepInEx\unity-libs\2022.3.53.zip），首次启动生成 interop 无需联网下载。'
+        }
+    } catch {
+        throw ('无法准备 BepInEx unity-libs：' + $_.Exception.Message)
     }
 
     # 本作在 Unity 2022.3.53f1c1 (IL2CPP) 上会在 BepInEx 挂钩 Unity 日志时于 Il2CppInterop 内崩溃，必须关闭。

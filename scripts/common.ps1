@@ -161,7 +161,7 @@ function Get-GameCandidates {
         if (-not (Test-Path -LiteralPath $n -PathType Container)) { continue }
         $leaf = Split-Path -Leaf $n
         $label = $leaf + ' ' + [string]$item.Title
-        $isTarget = ($leaf -eq $script:GameFolderName) -or ($label -like '*番外*') -or ($label -like '*你好*恋爱没谈*')
+        $isTarget = ($leaf -eq $script:GameFolderName) -or ($label -like '*番外*') -or ($label -like '*你好*恋爱没谈*') -or ($label -like '*Hello*Love*')
         if (-not $isTarget) { continue }
         if (-not (Test-GameRoot $n)) { continue }
         if ($seen.Add($n)) { $result.Add($n) }

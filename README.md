@@ -27,7 +27,7 @@
 
 | 项目 | 状态 |
 |---|---|
-| Windows 11 x64，Intel Core Ultra 5 225H / Arc 130T 核显 | 已实机验证：《番外篇》Steam 版 v1.0，Unity 2022.3.53f1c1 (IL2CPP + HybridCLR)，AVProVideo 3.3.3，视频 2048×1152 50fps 约 15Mbps（CG 为 2560×1440 / 1920×1080） |
+| Windows 11 x64，Intel 核显（Arc 系列） | 已实机验证：《番外篇》Steam 版 v1.0，Unity 2022.3.53f1c1 (IL2CPP + HybridCLR)，AVProVideo 3.3.3，视频 2048×1152 50fps 约 15Mbps（CG 为 2560×1440 / 1920×1080） |
 | Windows x64 AMD CPU | 预期可用：插件是纯托管 .NET 6 程序集（无原生代码、无 CPU / 显卡判断），BepInEx 加载器为通用 win-x64。开发机无 AMD 平台，未实机测试 |
 | macOS | 未适配、未验证。本作是否有 macOS 版未确认；BepInEx 6 IL2CPP 有 macos 包，但 interop 程序集需在 mac 上由游戏本体生成、插件需重新编译，本项目未包含 mac 构建 |
 | 其他 Unity IL2CPP + AVProVideo 游戏 | 插件引用了本作生成的 interop 程序集，其他游戏需要用自己的 interop 重新编译并实测，不能直接套用 |
@@ -56,6 +56,7 @@ UnityLogListening = false
 安装会额外添加以下文件（**不会修改或覆盖任何游戏原始文件**）：
 
 - `winhttp.dll`、`doorstop_config.ini`、`.doorstop_version`、`changelog.txt`、`dotnet\`、`BepInEx\core\...` —— BepInEx 6.0.0-be.738 IL2CPP win-x64（来自 `third_party\BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.738+af0cba7.zip`，安装前校验 SHA256）；
+- `BepInEx\unity-libs\2022.3.53.zip` —— 预置的 Unity 基础库（来自 `third_party\2022.3.53.zip`，安装前校验 SHA256），BepInEx 首次生成 interop 时直接本地解压，不需要联网下载；
 - `BepInEx\plugins\AVProZoomIL2CPP\AVProZoomIL2CPP.dll` —— 本插件；
 - 写入 `BepInEx\config\BepInEx.cfg` 的 `UnityLogListening = false`。
 

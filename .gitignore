@@ -1,0 +1,18 @@
+# build intermediates
+/.build/
+/src/bin/
+/src/obj/
+dist/*.deps.json
+dist/*.pdb
+dist/*.xml
+
+# editor / tooling
+.vs/
+*.user
+*.suo
+*.tmp
+*.log
+
+# OS junk
+.DS_Store
+Thumbs.db

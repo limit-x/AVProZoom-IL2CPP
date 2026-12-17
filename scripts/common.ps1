@@ -84,6 +84,47 @@ function Get-SteamLibraries {
     return $libs
 }
 
+function Get-EpicManifestEntries {
+    # 读取 Epic Games Launcher 清单（旧版 / 新版 / 桌面端导入扫描）以及默认安装目录
+    $entries = New-Object System.Collections.Generic.List[object]
+    $manifestDirs = New-Object System.Collections.Generic.List[string]
+    try {
+        if (-not [string]::IsNullOrWhiteSpace($env:ProgramData)) {
+            $manifestDirs.Add((Join-Path $env:ProgramData 'Epic\EpicGamesLauncher\Data\Manifests'))
+        }
+        if (-not [string]::IsNullOrWhiteSpace($env:LOCALAPPDATA)) {
+            $manifestDirs.Add((Join-Path $env:LOCALAPPDATA 'EpicGamesLauncher\Saved\Manifests'))
+            $manifestDirs.Add((Join-Path $env:LOCALAPPDATA 'com.epicgames.eglv2\import-scan\v1-items'))
+        }
+    } catch { }
+    foreach ($md in $manifestDirs) {
+        if (-not (Test-Path -LiteralPath $md -PathType Container)) { continue }
+        foreach ($f in @(Get-ChildItem -LiteralPath $md -Filter '*.item' -File -ErrorAction SilentlyContinue)) {
+            try {
+                $j = Get-Content -LiteralPath $f.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
+                $loc = ''
+                foreach ($prop in @('InstallLocation', 'installLocation', 'install_location')) {
+                    $v = $j.$prop
+                    if (-not [string]::IsNullOrWhiteSpace([string]$v)) { $loc = [string]$v; break }
+                }
+                if ([string]::IsNullOrWhiteSpace($loc)) { continue }
+                $title = ''
+                foreach ($tp in @('DisplayName', 'AppName', 'CatalogItemId')) {
+                    if (-not [string]::IsNullOrWhiteSpace([string]$j.$tp)) { $title = $title + ' ' + [string]$j.$tp }
+                }
+                $entries.Add([pscustomobject]@{ Location = $loc; Title = $title })
+            } catch { }
+        }
+    }
+    foreach ($p in @('C:\Program Files\Epic Games', 'C:\Program Files (x86)\Epic Games')) {
+        if (-not (Test-Path -LiteralPath $p -PathType Container)) { continue }
+        foreach ($d in @(Get-ChildItem -LiteralPath $p -Directory -ErrorAction SilentlyContinue)) {
+            $entries.Add([pscustomobject]@{ Location = $d.FullName; Title = $d.Name })
+        }
+    }
+    return $entries
+}
+
 function Get-GameCandidates {
     param([string]$Explicit)
     $result = New-Object System.Collections.Generic.List[string]
@@ -110,6 +151,20 @@ function Get-GameCandidates {
                 if ($seen.Add($n)) { $result.Add($n) }
             }
         }
+    }
+
+    # Epic Games（Epic Games Launcher 清单 + 默认安装目录）
+    foreach ($item in @(Get-EpicManifestEntries)) {
+        $loc = [string]$item.Location
+        $n = Normalize-GameDir $loc
+        if ([string]::IsNullOrWhiteSpace($n)) { continue }
+        if (-not (Test-Path -LiteralPath $n -PathType Container)) { continue }
+        $leaf = Split-Path -Leaf $n
+        $label = $leaf + ' ' + [string]$item.Title
+        $isTarget = ($leaf -eq $script:GameFolderName) -or ($label -like '*番外*') -or ($label -like '*你好*恋爱没谈*')
+        if (-not $isTarget) { continue }
+        if (-not (Test-GameRoot $n)) { continue }
+        if ($seen.Add($n)) { $result.Add($n) }
     }
     return $result
 }

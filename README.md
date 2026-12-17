@@ -51,7 +51,7 @@ UnityLogListening = false
 1. 完全退出游戏（包括 Steam 里的进程）。
 2. 双击项目根目录的 **`install.bat`**。
 
-脚本会自动查找 Steam 库中的 `你好！我们还有场恋爱没谈-番外篇` 目录；找不到时把游戏根目录（包含 `GameAssembly.dll` 和 `*_Data` 文件夹）拖进窗口或粘贴路径后回车；也可传参：`install.bat "D:\Games\你好！我们还有场恋爱没谈-番外篇"`。
+脚本会自动查找 Steam 库以及 Epic Games（Epic Games Launcher 清单：`%ProgramData%\Epic\EpicGamesLauncher\Data\Manifests`、`%LOCALAPPDATA%\EpicGamesLauncher\Saved\Manifests`、`%LOCALAPPDATA%\com.epicgames.eglv2\import-scan\v1-items`，以及 `C:\Program Files\Epic Games` 默认安装目录）中的 `你好！我们还有场恋爱没谈-番外篇` 目录；找不到时把游戏根目录（包含 `GameAssembly.dll` 和 `*_Data` 文件夹）拖进窗口或粘贴路径后回车；也可传参：`install.bat "D:\Games\你好！我们还有场恋爱没谈-番外篇"`。
 
 安装会额外添加以下文件（**不会修改或覆盖任何游戏原始文件**）：
 

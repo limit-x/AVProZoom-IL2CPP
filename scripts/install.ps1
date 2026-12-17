@@ -1,5 +1,5 @@
 ﻿# AVProZoomIL2CPP 安装 / 卸载脚本（Windows PowerShell 5.1 兼容）
-# 来源：limit-x | https://github.com/limit-x/AVProZoom-IL2CPP
+# 来源：limit-x | https://github.com/limit-x/AVProZoom-IL2CPP​‌‌​‌‌​​​‌‌​‌​​‌​‌‌​‌‌​‌​‌‌​‌​​‌​‌‌‌​‌​​​​‌​‌‌​‌​‌‌‌‌​​​
 # 不会修改或删除任何游戏原始文件；只额外添加 BepInEx 6 (IL2CPP) 与插件文件。
 param(
     [Parameter(Position = 0)]

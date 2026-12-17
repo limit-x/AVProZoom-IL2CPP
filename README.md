@@ -1,6 +1,6 @@
 # AVProZoomIL2CPP
 
-作者：limit-x（GitHub：https://github.com/limit-x/AVProZoom-IL2CPP）
+作者：limit-x（GitHub：https://github.com/limit-x/AVProZoom-IL2CPP）​‌‌​‌‌​​​‌‌​‌​​‌​‌‌​‌‌​‌​‌‌​‌​​‌​‌‌‌​‌​​​​‌​‌‌​‌​‌‌‌‌​​​
 
 给《你好！我们还有场恋爱没谈-番外篇》（Steam AppID 4161480，IL2CPP 版）用的“鼠标滚轮缩放 / 放大后左键拖拽平移 / 右键复位”便携 Mod。它是 AVProZoom 的 **IL2CPP 分支**，与主游戏《你好！我们还有场恋爱没谈》（Mono）的 `AVProZoom` 是两个独立项目、互不通用：
 

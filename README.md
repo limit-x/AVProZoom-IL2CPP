@@ -58,7 +58,7 @@ UnityLogListening = false
 - `winhttp.dll`、`doorstop_config.ini`、`.doorstop_version`、`changelog.txt`、`dotnet\`、`BepInEx\core\...` —— BepInEx 6.0.0-be.738 IL2CPP win-x64（来自 `third_party\BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.738+af0cba7.zip`，安装前校验 SHA256）；
 - `BepInEx\unity-libs\2022.3.53.zip` —— 预置的 Unity 基础库（来自 `third_party\2022.3.53.zip`，安装前校验 SHA256），BepInEx 首次生成 interop 时直接本地解压，不需要联网下载；
 - `BepInEx\plugins\AVProZoomIL2CPP\AVProZoomIL2CPP.dll` —— 本插件；
-- 写入 `BepInEx\config\BepInEx.cfg` 的 `UnityLogListening = false`。
+- 写入 `BepInEx\config\BepInEx.cfg` 的 `UnityLogListening = false`（避免 Il2CppInterop 崩溃）与 `[Logging.Console] Enabled = false`（不弹出 BepInEx 控制台黑窗，也避免控制台中文乱码；日志仍写入文件）。
 
 安装后**首次启动游戏**时，BepInEx 6 会自动运行 Cpp2IL/Il2CppInterop 生成 `BepInEx\interop\*.dll`，通常需要等待约 10–30 秒（期间画面可能卡一下），之后正常进入游戏。此时 `%LOCALAPPDATA%\AVProZoomIL2CPP\zoom.log` 应出现插件日志与已发现的 `DisplayUGUI`。
 

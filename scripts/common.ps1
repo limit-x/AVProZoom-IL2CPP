@@ -207,47 +207,58 @@ function Test-DllWatermark {
     return $true
 }
 
-function Set-BepInExUnityLogOff {
-    param([string]$GameDir)
+function Set-BepInExIniValue {
+    param([string]$GameDir, [string]$Section, [string]$Key, [string]$Value)
     $cfgDir = Join-Path $GameDir 'BepInEx\config'
     $cfgPath = Join-Path $cfgDir 'BepInEx.cfg'
     New-Item -ItemType Directory -Path $cfgDir -Force | Out-Null
+    $entry = $Key + ' = ' + $Value
     if (-not (Test-Path -LiteralPath $cfgPath -PathType Leaf)) {
-        [System.IO.File]::WriteAllText($cfgPath, "[Logging]`nUnityLogListening = false`n", (New-Object System.Text.UTF8Encoding($false)))
+        [System.IO.File]::WriteAllText($cfgPath, "[" + $Section + "]`n" + $entry + "`n", (New-Object System.Text.UTF8Encoding($false)))
         return $true
     }
     $lines = New-Object System.Collections.Generic.List[string]
     foreach ($l in [System.IO.File]::ReadAllLines($cfgPath)) { $lines.Add($l) }
-    $section = ''
+    $sec = ''
     $secHeader = -1
     $keyLine = -1
     for ($i = 0; $i -lt $lines.Count; $i++) {
         $t = $lines[$i].Trim()
         if ($t -match '^\[(.+)\]$') {
-            $section = $Matches[1]
-            if ($section -ieq 'Logging' -and $secHeader -lt 0) { $secHeader = $i }
-        } elseif ($section -ieq 'Logging' -and $t -match '^UnityLogListening\s*=') {
+            $sec = $Matches[1]
+            if ($sec -ieq $Section -and $secHeader -lt 0) { $secHeader = $i }
+        } elseif ($sec -ieq $Section -and $t -match ('^' + [regex]::Escape($Key) + '\s*=')) {
             $keyLine = $i
         }
     }
     $changed = $false
     if ($keyLine -ge 0) {
-        if ($lines[$keyLine].Trim() -ne 'UnityLogListening = false') {
-            $lines[$keyLine] = 'UnityLogListening = false'
+        if ($lines[$keyLine].Trim() -ne $entry) {
+            $lines[$keyLine] = $entry
             $changed = $true
         }
     } elseif ($secHeader -ge 0) {
-        $lines.Insert($secHeader + 1, 'UnityLogListening = false')
+        $lines.Insert($secHeader + 1, $entry)
         $changed = $true
     } else {
-        $lines.Add('[Logging]')
-        $lines.Add('UnityLogListening = false')
+        $lines.Add('[' + $Section + ']')
+        $lines.Add($entry)
         $changed = $true
     }
     if ($changed) {
         [System.IO.File]::WriteAllLines($cfgPath, $lines.ToArray(), (New-Object System.Text.UTF8Encoding($false)))
     }
     return $changed
+}
+
+function Set-BepInExUnityLogOff {
+    param([string]$GameDir)
+    return Set-BepInExIniValue $GameDir 'Logging' 'UnityLogListening' 'false'
+}
+
+function Set-BepInExConsoleOff {
+    param([string]$GameDir)
+    return Set-BepInExIniValue $GameDir 'Logging.Console' 'Enabled' 'false'
 }
 
 function Resolve-GameDirInteractive {

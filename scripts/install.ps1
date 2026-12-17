@@ -167,6 +167,18 @@ try {
         throw ('无法写入 BepInEx.cfg（UnityLogListening = false）：' + $_.Exception.Message)
     }
 
+    # 关闭 BepInEx 6 的控制台窗口（否则启动时会弹出一个黑色控制台窗口，中文标题/输出在部分系统上还是乱码）
+    try {
+        $consoleChanged = Set-BepInExConsoleOff $dir
+        if ($consoleChanged) {
+            Write-Host '已设置 BepInEx.cfg：Logging.Console.Enabled = false（不弹出 BepInEx 控制台窗口，日志仍写入文件）。'
+        } else {
+            Write-Host 'BepInEx.cfg：Logging.Console.Enabled 已是 false。'
+        }
+    } catch {
+        throw ('无法写入 BepInEx.cfg（Logging.Console.Enabled = false）：' + $_.Exception.Message)
+    }
+
     New-Item -ItemType Directory -Path $plugDir -Force | Out-Null
     Copy-Item -LiteralPath $DllSource -Destination (Join-Path $plugDir 'AVProZoomIL2CPP.dll') -Force
     $manifest = "mod=AVProZoomIL2CPP`nversion=$ModVersion`nbepinex_installed_by_mod=$installedByMod`ninstalled_utc=$([DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ'))`ngame_dir=$dir`n"
